@@ -1,5 +1,5 @@
 
 window.MPK_CONFIG = {
-  supabaseUrl: "YOUR_SUPABASE_PROJECT_URL",
-  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY"
+  supabaseUrl: "https://sisiywugnmnefxuahxnw.supabase.co/rest/v1/",
+  supabaseAnonKey: "sb_publishable_ICgPU_txtJ8Tr6rShrnnyw_2Yc7sr-s"
 };
