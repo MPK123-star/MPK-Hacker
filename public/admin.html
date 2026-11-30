@@ -4,74 +4,123 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MPK-Hacker | Admin Dashboard</title>
+  <meta name="theme-color" content="#080b16">
+  <meta name="description" content="MPK-Hacker administrator dashboard.">
+  <title>MPK-Hacker | Admin Panel</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
   <header class="site-header">
-    <a href="/" class="logo">MPK-Hacker</a>
-    <span>Admin Dashboard</span>
+    <a href="/" class="logo">MPK<span>-Hacker</span></a>
+    <span>CONTROL CENTER</span>
   </header>
 
-  <main class="container">
+  <main class="container admin-dashboard">
 
     <!-- LOGIN -->
-    <section id="login-section">
-      <h1>Admin Login</h1>
-      <p class="section-description">Sign in to manage your resources.</p>
+    <section id="login-section" class="admin-login">
+      <p class="tagline">SECURE ADMIN ACCESS</p>
+      <h1>Welcome Back</h1>
+      <p class="section-description">
+        Sign in to manage your MPK-Hacker platform.
+      </p>
 
       <form id="login-form">
-        <label for="email">Email</label>
-        <input type="email" id="email" required>
+        <label for="email">Admin Email</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
 
         <label for="password">Password</label>
-        <input type="password" id="password" required>
+        <input type="password" id="password" placeholder="Enter your password" required>
 
-        <button type="submit" class="primary-btn">Login</button>
+        <button type="submit" class="primary-btn">Access Dashboard →</button>
         <p id="login-message"></p>
       </form>
     </section>
 
-    <!-- ADMIN DASHBOARD -->
+    <!-- DASHBOARD -->
     <section id="upload-section" hidden>
-      <div class="site-header">
-        <h1>Upload Resource</h1>
+
+      <div class="admin-welcome">
+        <div>
+          <p class="tagline">MPK-HACKER CONTROL CENTER</p>
+          <h1>Dashboard</h1>
+          <p class="section-description">
+            Manage your gaming resources from one place.
+          </p>
+        </div>
+
         <button id="logout-button" class="primary-btn" type="button">
           Logout
         </button>
       </div>
 
-      <form id="upload-form">
-        <label for="title">File Title</label>
-        <input type="text" id="title" required>
+      <!-- STATISTICS -->
+      <div class="admin-stats">
 
-        <label for="description">Description</label>
-        <textarea id="description"></textarea>
+        <article class="admin-stat-card">
+          <span>RESOURCE LIBRARY</span>
+          <h2 id="admin-total-files">--</h2>
+          <p>Total uploaded files</p>
+        </article>
 
-        <label for="category">Category</label>
-        <input type="text" id="category" required>
+        <article class="admin-stat-card">
+          <span>PLATFORM STATUS</span>
+          <h2>ONLINE</h2>
+          <p>Dashboard availability</p>
+        </article>
 
-        <label for="file">Choose File</label>
-        <input type="file" id="file" required>
+      </div>
 
-        <button type="submit" class="primary-btn">Upload File</button>
-        <p id="upload-message"></p>
-      </form>
-    </section>
+      <!-- UPLOAD -->
+      <section class="admin-panel">
+        <h2>Upload New Resource</h2>
+        <p class="section-description">
+          Add a new gaming file to your public library.
+        </p>
 
-    <!-- MANAGE FILES -->
-    <section id="manage-section" hidden>
-      <h2>Manage Uploaded Files</h2>
-      <p class="section-description">
-        View and delete your uploaded resources.
-      </p>
+        <form id="upload-form">
 
-      <p id="manage-message"></p>
-      <div id="manage-list" class="resource-grid"></div>
+          <label for="title">File Title</label>
+          <input type="text" id="title" placeholder="Enter resource title" required>
+
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Describe your resource"></textarea>
+
+          <label for="category">Category</label>
+          <input type="text" id="category" placeholder="Example: CODM, Gaming, Tools" required>
+
+          <label for="file">Choose File</label>
+          <input type="file" id="file" required>
+
+          <button type="submit" class="primary-btn">
+            Upload Resource →
+          </button>
+
+          <p id="upload-message"></p>
+        </form>
+      </section>
+
+      <!-- RESOURCE MANAGEMENT -->
+      <section id="manage-section" class="admin-panel">
+        <h2>Manage Resources</h2>
+        <p class="section-description">
+          View and manage your uploaded files.
+        </p>
+
+        <p id="manage-message"></p>
+
+        <div id="manage-list" class="resource-grid"></div>
+      </section>
+
     </section>
 
   </main>
+
+  <footer>
+    <p>© <span id="year"></span> MPK-Hacker Admin Panel</p>
+    <p>Authorized administration only.</p>
+  </footer>
 
   <script src="/config.js"></script>
   <script src="/admin.js"></script>
