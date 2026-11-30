@@ -2,7 +2,3 @@
 name = "mpk-hacker"
 pages_build_output_dir = "./public"
 compatibility_date = "2026-11-30"
-
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "mpk-hacker-files"
