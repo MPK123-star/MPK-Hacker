@@ -8,7 +8,7 @@ export async function onRequestGet({ request, env }) {
     }
 
     const dbResponse = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/resources?select=id,title,file_key,is_public&id=eq.${encodeURIComponent(id)}&is_public=eq.true`,
+      `${env.SUPABASE_URL}/rest/v1/resources?select=id,title,file_key&id=eq.${encodeURIComponent(id)}&is_public=eq.true`,
       {
         headers: {
           apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -28,9 +28,17 @@ export async function onRequestGet({ request, env }) {
       return Response.json({ error: "File not found." }, { status: 404 });
     }
 
-    const object = await env.FILES.get(resource.file_key);
+    const storageResponse = await fetch(
+      `${env.SUPABASE_URL}/storage/v1/object/authenticated/mpk-hacker-files/${encodeURIComponent(resource.file_key)}`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
+        }
+      }
+    );
 
-    if (!object) {
+    if (!storageResponse.ok) {
       return Response.json({ error: "File is unavailable." }, { status: 404 });
     }
 
@@ -38,7 +46,7 @@ export async function onRequestGet({ request, env }) {
       .replace(/[^a-zA-Z0-9 _-]/g, "")
       .slice(0, 80) || "download";
 
-    return new Response(object.body, {
+    return new Response(storageResponse.body, {
       headers: {
         "Content-Type": "application/octet-stream",
         "Content-Disposition": `attachment; filename="${safeName}"`,
@@ -51,4 +59,3 @@ export async function onRequestGet({ request, env }) {
     return Response.json({ error: "Download failed." }, { status: 500 });
   }
 }
-
