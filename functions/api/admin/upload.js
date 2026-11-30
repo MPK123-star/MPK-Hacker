@@ -1,67 +1,96 @@
 
 export async function onRequestPost({ request, env }) {
-  let uploadedKey = null;
-
   try {
-    const token = request.headers.get("Authorization")?.replace("Bearer ", "");
+    const authHeader = request.headers.get("Authorization") || "";
 
-    if (!token) {
-      return Response.json({ error: "Please sign in." }, { status: 401 });
+    if (!authHeader.startsWith("Bearer ")) {
+      return Response.json(
+        { error: "Please log in first." },
+        { status: 401 }
+      );
     }
 
-    const userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-      headers: {
-        apikey: env.SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${token}`
+    const token = authHeader.slice(7);
+
+    const authResponse = await fetch(
+      `${env.SUPABASE_URL}/auth/v1/user`,
+      {
+        headers: {
+          apikey: env.SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${token}`
+        }
       }
-    });
+    );
 
-    if (!userResponse.ok) {
-      return Response.json({ error: "Invalid login." }, { status: 401 });
+    if (!authResponse.ok) {
+      return Response.json(
+        { error: "Your login session is invalid. Please log in again." },
+        { status: 401 }
+      );
     }
 
-    const user = await userResponse.json();
+    const user = await authResponse.json();
+
     const admins = (env.ADMIN_EMAILS || "")
       .split(",")
-      .map(email => email.trim().toLowerCase());
+      .map(email => email.trim().toLowerCase())
+      .filter(Boolean);
 
-    if (!admins.includes(String(user.email || "").trim().toLowerCase())) {
-      return Response.json({ error: "Admin access required." }, { status: 403 });
+    const userEmail = String(user.email || "")
+      .trim()
+      .toLowerCase();
+
+    if (!userEmail || !admins.includes(userEmail)) {
+      return Response.json(
+        { error: "Admin access required." },
+        { status: 403 }
+      );
     }
 
     const form = await request.formData();
-    const file = form.get("file");
+
     const title = String(form.get("title") || "").trim();
     const description = String(form.get("description") || "").trim();
     const category = String(form.get("category") || "").trim();
+    const file = form.get("file");
 
-    if (!file || typeof file === "string" || !title || !category) {
-      return Response.json({ error: "Complete all required fields." }, { status: 400 });
+    if (!title || !category || !file || typeof file.size !== "number") {
+      return Response.json(
+        { error: "Please fill in all required fields and choose a file." },
+        { status: 400 }
+      );
     }
 
-    if (file.size > 50 * 1024 * 1024) {
-      return Response.json({ error: "Maximum file size is 50 MB." }, { status: 400 });
+    if (file.size <= 0 || file.size > 50 * 1024 * 1024) {
+      return Response.json(
+        { error: "File must be smaller than 50 MB and not empty." },
+        { status: 400 }
+      );
     }
 
-    const extension = (file.name || "").split(".").pop().toLowerCase();
-    const allowed = ["apk", "zip", "ini", "cfg", "txt", "json"];
+    const allowedExtensions = [
+      "apk", "zip", "ini", "cfg", "txt", "json"
+    ];
 
-    if (!allowed.includes(extension)) {
-      return Response.json({ error: "File type not allowed." }, { status: 400 });
+    const extension = (file.name.split(".").pop() || "").toLowerCase();
+
+    if (!allowedExtensions.includes(extension)) {
+      return Response.json(
+        { error: "This file type is not allowed." },
+        { status: 400 }
+      );
     }
 
-    const id = crypto.randomUUID();
-    const key = `${id}.${extension}`;
-    uploadedKey = key;
+    const fileKey = `${crypto.randomUUID()}.${extension}`;
 
     const uploadResponse = await fetch(
-      `${env.SUPABASE_URL}/storage/v1/object/mpk-hacker-files/${key}`,
+      `${env.SUPABASE_URL}/storage/v1/object/mpk-hacker-files/${fileKey}`,
       {
         method: "POST",
         headers: {
           apikey: env.SUPABASE_SERVICE_ROLE_KEY,
           Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-          "Content-Type": "application/octet-stream",
+          "Content-Type": file.type || "application/octet-stream",
           "x-upsert": "false"
         },
         body: file
@@ -69,30 +98,36 @@ export async function onRequestPost({ request, env }) {
     );
 
     if (!uploadResponse.ok) {
-      return Response.json({ error: "Storage upload failed." }, { status: 500 });
+      const error = await uploadResponse.text();
+      return Response.json(
+        { error: "Storage upload failed: " + error },
+        { status: 500 }
+      );
     }
 
-    const dbResponse = await fetch(`${env.SUPABASE_URL}/rest/v1/resources`, {
-      method: "POST",
-      headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({
-        id,
-        title,
-        description,
-        category,
-        file_key: key,
-        is_public: true
-      })
-    });
+    const databaseResponse = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/resources`,
+      {
+        method: "POST",
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({
+          title,
+          description,
+          category,
+          file_key: fileKey,
+          is_public: true
+        })
+      }
+    );
 
-    if (!dbResponse.ok) {
+    if (!databaseResponse.ok) {
       await fetch(
-        `${env.SUPABASE_URL}/storage/v1/object/mpk-hacker-files/${key}`,
+        `${env.SUPABASE_URL}/storage/v1/object/mpk-hacker-files/${fileKey}`,
         {
           method: "DELETE",
           headers: {
@@ -102,12 +137,22 @@ export async function onRequestPost({ request, env }) {
         }
       );
 
-      return Response.json({ error: "Could not save resource details." }, { status: 500 });
+      const error = await databaseResponse.text();
+      return Response.json(
+        { error: "Database save failed: " + error },
+        { status: 500 }
+      );
     }
 
-    return Response.json({ success: true, id });
+    return Response.json({
+      success: true,
+      message: "File uploaded successfully!"
+    });
 
   } catch (error) {
-    return Response.json({ error: "Upload failed. Check server settings." }, { status: 500 });
+    return Response.json(
+      { error: "Server error: " + error.message },
+      { status: 500 }
+    );
   }
 }
