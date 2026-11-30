@@ -13,12 +13,15 @@ const uploadMessage = document.getElementById("upload-message");
 const manageMessage = document.getElementById("manage-message");
 const manageList = document.getElementById("manage-list");
 
+const totalFiles = document.getElementById("admin-total-files");
+
 const TOKEN_KEY = "mpk_admin_token";
 
 function showDashboard() {
   loginSection.hidden = true;
   uploadSection.hidden = false;
   manageSection.hidden = false;
+
   loadAdminResources();
 }
 
@@ -44,7 +47,12 @@ async function login(email, password) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.msg || data.message || data.error_description || "Login failed.");
+    throw new Error(
+      data.msg ||
+      data.message ||
+      data.error_description ||
+      "Login failed."
+    );
   }
 
   sessionStorage.setItem(TOKEN_KEY, data.access_token);
@@ -60,8 +68,12 @@ loginForm.addEventListener("submit", async (event) => {
 
   try {
     await login(email, password);
+
     loginMessage.textContent = "";
+    loginForm.reset();
+
     showDashboard();
+
   } catch (error) {
     loginMessage.textContent = error.message;
   }
@@ -69,21 +81,52 @@ loginForm.addEventListener("submit", async (event) => {
 
 document.getElementById("logout-button").addEventListener("click", () => {
   sessionStorage.removeItem(TOKEN_KEY);
+  uploadForm.reset();
+
+  uploadMessage.textContent = "";
+  manageMessage.textContent = "";
+
   showLogin();
 });
 
 uploadForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  uploadMessage.textContent = "Uploading...";
+  uploadMessage.textContent = "Uploading your resource...";
 
   const token = sessionStorage.getItem(TOKEN_KEY);
+
+  if (!token) {
+    uploadMessage.textContent = "Please log in again.";
+    showLogin();
+    return;
+  }
+
+  const selectedFile = document.getElementById("file").files[0];
+
+  if (!selectedFile) {
+    uploadMessage.textContent = "Please choose a file.";
+    return;
+  }
+
   const formData = new FormData();
 
-  formData.append("title", document.getElementById("title").value.trim());
-  formData.append("description", document.getElementById("description").value.trim());
-  formData.append("category", document.getElementById("category").value.trim());
-  formData.append("file", document.getElementById("file").files[0]);
+  formData.append(
+    "title",
+    document.getElementById("title").value.trim()
+  );
+
+  formData.append(
+    "description",
+    document.getElementById("description").value.trim()
+  );
+
+  formData.append(
+    "category",
+    document.getElementById("category").value.trim()
+  );
+
+  formData.append("file", selectedFile);
 
   try {
     const response = await fetch("/api/admin/upload", {
@@ -100,8 +143,10 @@ uploadForm.addEventListener("submit", async (event) => {
       throw new Error(data.error || "Upload failed.");
     }
 
-    uploadMessage.textContent = "Upload successful!";
+    uploadMessage.textContent = "Resource uploaded successfully!";
+
     uploadForm.reset();
+
     await loadAdminResources();
 
   } catch (error) {
@@ -110,20 +155,28 @@ uploadForm.addEventListener("submit", async (event) => {
 });
 
 async function loadAdminResources() {
-  manageMessage.textContent = "Loading files...";
+  manageMessage.textContent = "Loading resources...";
   manageList.replaceChildren();
 
+  totalFiles.textContent = "...";
+
   try {
-    const response = await fetch("/api/resources");
+    const response = await fetch("/api/resources", {
+      cache: "no-store"
+    });
+
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Could not load files.");
+      throw new Error(data.error || "Could not load resources.");
     }
 
     const resources = Array.isArray(data)
       ? data
       : (data.resources || []);
+
+    // Update live file count.
+    totalFiles.textContent = resources.length;
 
     if (resources.length === 0) {
       manageMessage.textContent = "No files uploaded yet.";
@@ -133,17 +186,19 @@ async function loadAdminResources() {
     manageMessage.textContent = "";
 
     resources.forEach((resource) => {
-      const card = document.createElement("div");
+      const card = document.createElement("article");
       card.className = "resource-card";
 
       const title = document.createElement("h3");
       title.textContent = resource.title || "Untitled file";
 
       const category = document.createElement("p");
-      category.textContent = "Category: " + (resource.category || "Other");
+      category.textContent =
+        "Category: " + (resource.category || "Other");
 
       const description = document.createElement("p");
-      description.textContent = resource.description || "";
+      description.textContent =
+        resource.description || "No description provided.";
 
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
@@ -152,7 +207,7 @@ async function loadAdminResources() {
 
       deleteButton.addEventListener("click", async () => {
         const confirmed = confirm(
-          `Are you sure you want to delete "${resource.title}"?`
+          `Are you sure you want to delete "${resource.title || "this file"}"?`
         );
 
         if (!confirmed) return;
@@ -162,6 +217,10 @@ async function loadAdminResources() {
 
         try {
           const token = sessionStorage.getItem(TOKEN_KEY);
+
+          if (!token) {
+            throw new Error("Please log in again.");
+          }
 
           const deleteResponse = await fetch("/api/admin/delete", {
             method: "POST",
@@ -182,20 +241,29 @@ async function loadAdminResources() {
 
         } catch (error) {
           alert(error.message);
+
           deleteButton.disabled = false;
           deleteButton.textContent = "Delete";
         }
       });
 
-      card.append(title, category, description, deleteButton);
+      card.append(
+        title,
+        category,
+        description,
+        deleteButton
+      );
+
       manageList.appendChild(card);
     });
 
   } catch (error) {
+    totalFiles.textContent = "--";
     manageMessage.textContent = error.message;
   }
 }
 
+// Restore dashboard during the current browser session.
 if (sessionStorage.getItem(TOKEN_KEY)) {
   showDashboard();
 } else {
