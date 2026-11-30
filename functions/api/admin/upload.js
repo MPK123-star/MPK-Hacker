@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
       .split(",")
       .map(email => email.trim().toLowerCase());
 
-    if (!admins.includes((user.email || "").toLowerCase())) {
+    if (!admins.includes(String(user.email || "").trim().toLowerCase())) {
       return Response.json({ error: "Admin access required." }, { status: 403 });
     }
 
