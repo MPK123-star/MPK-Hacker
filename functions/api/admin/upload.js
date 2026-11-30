@@ -1,5 +1,7 @@
 
 export async function onRequestPost({ request, env }) {
+  let uploadedKey = null;
+
   try {
     const token = request.headers.get("Authorization")?.replace("Bearer ", "");
 
@@ -7,7 +9,6 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: "Please sign in." }, { status: 401 });
     }
 
-    // Verify the signed-in user with Supabase.
     const userResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
@@ -38,12 +39,11 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: "Complete all required fields." }, { status: 400 });
     }
 
-    if (file.size > 100 * 1024 * 1024) {
-      return Response.json({ error: "Maximum file size is 100 MB." }, { status: 400 });
+    if (file.size > 50 * 1024 * 1024) {
+      return Response.json({ error: "Maximum file size is 50 MB." }, { status: 400 });
     }
 
-    const filename = file.name || "";
-    const extension = filename.split(".").pop().toLowerCase();
+    const extension = (file.name || "").split(".").pop().toLowerCase();
     const allowed = ["apk", "zip", "ini", "cfg", "txt", "json"];
 
     if (!allowed.includes(extension)) {
@@ -52,10 +52,25 @@ export async function onRequestPost({ request, env }) {
 
     const id = crypto.randomUUID();
     const key = `${id}.${extension}`;
+    uploadedKey = key;
 
-    await env.FILES.put(key, await file.arrayBuffer(), {
-      httpMetadata: { contentType: "application/octet-stream" }
-    });
+    const uploadResponse = await fetch(
+      `${env.SUPABASE_URL}/storage/v1/object/mpk-hacker-files/${key}`,
+      {
+        method: "POST",
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          "Content-Type": "application/octet-stream",
+          "x-upsert": "false"
+        },
+        body: file
+      }
+    );
+
+    if (!uploadResponse.ok) {
+      return Response.json({ error: "Storage upload failed." }, { status: 500 });
+    }
 
     const dbResponse = await fetch(`${env.SUPABASE_URL}/rest/v1/resources`, {
       method: "POST",
@@ -76,7 +91,17 @@ export async function onRequestPost({ request, env }) {
     });
 
     if (!dbResponse.ok) {
-      await env.FILES.delete(key);
+      await fetch(
+        `${env.SUPABASE_URL}/storage/v1/object/mpk-hacker-files/${key}`,
+        {
+          method: "DELETE",
+          headers: {
+            apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+            Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
+          }
+        }
+      );
+
       return Response.json({ error: "Could not save resource details." }, { status: 500 });
     }
 
@@ -86,4 +111,3 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: "Upload failed. Check server settings." }, { status: 500 });
   }
 }
-
