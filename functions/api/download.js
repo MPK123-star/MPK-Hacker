@@ -1,1 +1,54 @@
 
+export async function onRequestGet({ request, env }) {
+  try {
+    const id = new URL(request.url).searchParams.get("id");
+
+    if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
+      return Response.json({ error: "Invalid file ID." }, { status: 400 });
+    }
+
+    const dbResponse = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/resources?select=id,title,file_key,is_public&id=eq.${encodeURIComponent(id)}&is_public=eq.true`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`
+        }
+      }
+    );
+
+    if (!dbResponse.ok) {
+      return Response.json({ error: "Could not find file." }, { status: 404 });
+    }
+
+    const resources = await dbResponse.json();
+    const resource = resources[0];
+
+    if (!resource) {
+      return Response.json({ error: "File not found." }, { status: 404 });
+    }
+
+    const object = await env.FILES.get(resource.file_key);
+
+    if (!object) {
+      return Response.json({ error: "File is unavailable." }, { status: 404 });
+    }
+
+    const safeName = (resource.title || "download")
+      .replace(/[^a-zA-Z0-9 _-]/g, "")
+      .slice(0, 80) || "download";
+
+    return new Response(object.body, {
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": `attachment; filename="${safeName}"`,
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff"
+      }
+    });
+
+  } catch (error) {
+    return Response.json({ error: "Download failed." }, { status: 500 });
+  }
+}
+
