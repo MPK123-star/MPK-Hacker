@@ -1,1 +1,48 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MPK-Hacker | Admin</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/">MPK<span>-Hacker</span></a>
+    <nav><a href="/">Visit Website</a></nav>
+  </header>
+
+  <main class="resources">
+    <h1>Admin Dashboard</h1>
+    <p class="section-description">Sign in to manage your gaming resources.</p>
+
+    <section class="resource-card">
+      <h2>Admin Login</h2>
+      <form id="login-form">
+        <p><input id="email" type="email" placeholder="Admin email" required></p>
+        <p><input id="password" type="password" placeholder="Password" required></p>
+        <button class="primary-btn" type="submit">Sign In</button>
+      </form>
+      <p id="login-message"></p>
+    </section>
+
+    <section class="resource-card" id="upload-section" hidden>
+      <h2>Upload Resource</h2>
+      <form id="upload-form">
+        <p><input id="title" placeholder="File title" required></p>
+        <p><input id="description" placeholder="Description"></p>
+        <p><input id="category" placeholder="Category" required></p>
+        <p><input id="file" type="file" required></p>
+        <button class="primary-btn" type="submit">Upload File</button>
+      </form>
+      <p id="upload-message"></p>
+      <button id="logout-button" type="button">Sign Out</button>
+    </section>
+  </main>
+
+  <script src="/config.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>
+
