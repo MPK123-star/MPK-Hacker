@@ -22,7 +22,7 @@ export async function onRequestGet({ env }) {
 
     return Response.json(
       { resources },
-      { headers: { "Cache-Control": "public, max-age=60" } }
+      { headers: { "Cache-Control": "no-store" } }
     );
 
   } catch (error) {
@@ -32,4 +32,3 @@ export async function onRequestGet({ env }) {
     );
   }
 }
-
