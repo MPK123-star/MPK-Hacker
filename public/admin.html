@@ -4,45 +4,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MPK-Hacker | Admin</title>
+  <title>MPK-Hacker | Admin Dashboard</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+
   <header class="site-header">
-    <a class="logo" href="/">MPK<span>-Hacker</span></a>
-    <nav><a href="/">Visit Website</a></nav>
+    <a href="/" class="logo">MPK-Hacker</a>
+    <span>Admin Dashboard</span>
   </header>
 
-  <main class="resources">
-    <h1>Admin Dashboard</h1>
-    <p class="section-description">Sign in to manage your gaming resources.</p>
+  <main class="container">
 
-    <section class="resource-card">
-      <h2>Admin Login</h2>
+    <!-- LOGIN -->
+    <section id="login-section">
+      <h1>Admin Login</h1>
+      <p class="section-description">Sign in to manage your resources.</p>
+
       <form id="login-form">
-        <p><input id="email" type="email" placeholder="Admin email" required></p>
-        <p><input id="password" type="password" placeholder="Password" required></p>
-        <button class="primary-btn" type="submit">Sign In</button>
+        <label for="email">Email</label>
+        <input type="email" id="email" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" required>
+
+        <button type="submit" class="primary-btn">Login</button>
+        <p id="login-message"></p>
       </form>
-      <p id="login-message"></p>
     </section>
 
-    <section class="resource-card" id="upload-section" hidden>
-      <h2>Upload Resource</h2>
+    <!-- ADMIN DASHBOARD -->
+    <section id="upload-section" hidden>
+      <div class="site-header">
+        <h1>Upload Resource</h1>
+        <button id="logout-button" class="primary-btn" type="button">
+          Logout
+        </button>
+      </div>
+
       <form id="upload-form">
-        <p><input id="title" placeholder="File title" required></p>
-        <p><input id="description" placeholder="Description"></p>
-        <p><input id="category" placeholder="Category" required></p>
-        <p><input id="file" type="file" required></p>
-        <button class="primary-btn" type="submit">Upload File</button>
+        <label for="title">File Title</label>
+        <input type="text" id="title" required>
+
+        <label for="description">Description</label>
+        <textarea id="description"></textarea>
+
+        <label for="category">Category</label>
+        <input type="text" id="category" required>
+
+        <label for="file">Choose File</label>
+        <input type="file" id="file" required>
+
+        <button type="submit" class="primary-btn">Upload File</button>
+        <p id="upload-message"></p>
       </form>
-      <p id="upload-message"></p>
-      <button id="logout-button" type="button">Sign Out</button>
     </section>
+
+    <!-- MANAGE FILES -->
+    <section id="manage-section" hidden>
+      <h2>Manage Uploaded Files</h2>
+      <p class="section-description">
+        View and delete your uploaded resources.
+      </p>
+
+      <p id="manage-message"></p>
+      <div id="manage-list" class="resource-grid"></div>
+    </section>
+
   </main>
 
   <script src="/config.js"></script>
   <script src="/admin.js"></script>
+
 </body>
 </html>
-
