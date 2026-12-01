@@ -144,6 +144,72 @@ function renderResources(resources) {
       file.description || "Gaming resource available for download."
     );
 
+    // Optional YouTube tutorial
+    if (file.youtube_url) {
+      const tutorial = createElement(
+        "a",
+        "primary-btn",
+        "▶ Watch Tutorial"
+      );
+
+      tutorial.href = file.youtube_url;
+      tutorial.target = "_blank";
+      tutorial.rel = "noopener noreferrer";
+      tutorial.setAttribute("aria-label", "Watch tutorial for " + title.textContent);
+
+      card.appendChild(tutorial);
+    }
+
+    // Optional password information
+    if (file.password_instructions) {
+      const passwordBox = createElement(
+        "div",
+        "resource-extra"
+      );
+
+      const passwordTitle = createElement(
+        "h4",
+        "",
+        "🔐 Password Information"
+      );
+
+      const passwordText = createElement(
+        "p",
+        "",
+        file.password_instructions
+      );
+
+      passwordBox.append(passwordTitle, passwordText);
+      card.appendChild(passwordBox);
+    }
+
+    // Optional installation instructions
+    if (file.installation_instructions) {
+      const instructionsBox = createElement(
+        "div",
+        "resource-extra"
+      );
+
+      const instructionsTitle = createElement(
+        "h4",
+        "",
+        "📖 Installation Instructions"
+      );
+
+      const instructionsText = createElement(
+        "p",
+        "",
+        file.installation_instructions
+      );
+
+      instructionsBox.append(
+        instructionsTitle,
+        instructionsText
+      );
+
+      card.appendChild(instructionsBox);
+    }
+
     const download = createElement(
       "a",
       "primary-btn",
@@ -158,12 +224,8 @@ function renderResources(resources) {
       "Download " + title.textContent
     );
 
-    card.append(
-      categoryBadge,
-      title,
-      description,
-      download
-    );
+    card.prepend(categoryBadge, title, description);
+    card.appendChild(download);
 
     resourceList.appendChild(card);
   });
