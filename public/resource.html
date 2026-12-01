@@ -1,1 +1,120 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b16">
+  <meta name="description" content="View gaming resource details, tutorials and free downloads on MPK-Hacker.">
+  <title>Resource Details | MPK-Hacker</title>
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    .details-container {
+      max-width: 850px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+
+    .details-card {
+      background: #101729;
+      border: 1px solid #26334d;
+      border-radius: 16px;
+      padding: 28px;
+      margin-top: 20px;
+    }
+
+    .details-category {
+      display: inline-block;
+      color: #00e5ff;
+      background: #102c3b;
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-bottom: 15px;
+    }
+
+    .details-card h1 {
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .details-block {
+      border-top: 1px solid #26334d;
+      padding: 20px 0;
+      margin-top: 15px;
+    }
+
+    .details-block h2 {
+      font-size: 19px;
+      margin-bottom: 10px;
+      color: #00e5ff;
+    }
+
+    .details-block p {
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .details-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .details-actions a {
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .details-status {
+      color: #aab6ca;
+      line-height: 1.7;
+    }
+
+    .details-count {
+      color: #9caec9;
+      font-size: 14px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <a href="/" class="logo">MPK<span>-Hacker</span></a>
+
+    <nav>
+      <a href="/">Home</a>
+      <a href="/tutorials.html">Tutorials</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="details-container">
+
+    <p class="tagline">MPK-HACKER RESOURCE LIBRARY</p>
+
+    <div id="resource-details" class="details-card">
+      <p class="details-status">Loading resource details...</p>
+    </div>
+
+    <p style="margin-top:25px;">
+      <a href="/">← Back to MPK-Hacker</a>
+    </p>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> MPK-Hacker</p>
+    <p>YOUR GAMING RESOURCE HUB</p>
+  </footer>
+
+  <script src="/resource.js"></script>
+
+</body>
+</html>
+
