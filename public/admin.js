@@ -7,7 +7,6 @@ const manageSection = document.getElementById("manage-section");
 
 const loginForm = document.getElementById("login-form");
 const uploadForm = document.getElementById("upload-form");
-
 const loginMessage = document.getElementById("login-message");
 const uploadMessage = document.getElementById("upload-message");
 const manageMessage = document.getElementById("manage-message");
@@ -68,7 +67,6 @@ loginForm.addEventListener("submit", async (event) => {
 
   try {
     await login(email, password);
-
     loginMessage.textContent = "";
     loginForm.reset();
 
@@ -126,6 +124,22 @@ uploadForm.addEventListener("submit", async (event) => {
     document.getElementById("category").value.trim()
   );
 
+  // Optional resource information
+  formData.append(
+    "youtube_url",
+    document.getElementById("youtube-url").value.trim()
+  );
+
+  formData.append(
+    "password_instructions",
+    document.getElementById("password-instructions").value.trim()
+  );
+
+  formData.append(
+    "installation_instructions",
+    document.getElementById("installation-instructions").value.trim()
+  );
+
   formData.append("file", selectedFile);
 
   try {
@@ -175,7 +189,6 @@ async function loadAdminResources() {
       ? data
       : (data.resources || []);
 
-    // Update live file count.
     totalFiles.textContent = resources.length;
 
     if (resources.length === 0) {
