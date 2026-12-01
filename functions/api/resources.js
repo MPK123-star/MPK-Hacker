@@ -2,7 +2,7 @@
 export async function onRequestGet({ env }) {
   try {
     const response = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/resources?select=id,title,description,category,created_at&is_public=eq.true&order=created_at.desc`,
+      `${env.SUPABASE_URL}/rest/v1/resources?select=id,title,description,category,created_at,download_count&is_public=eq.true&order=created_at.desc`,
       {
         headers: {
           apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -22,7 +22,11 @@ export async function onRequestGet({ env }) {
 
     return Response.json(
       { resources },
-      { headers: { "Cache-Control": "no-store" } }
+      {
+        headers: {
+          "Cache-Control": "no-store"
+        }
+      }
     );
 
   } catch (error) {
