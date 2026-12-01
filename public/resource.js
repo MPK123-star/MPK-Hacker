@@ -4,8 +4,41 @@ const detailsContainer = document.getElementById("resource-details");
 document.getElementById("year").textContent =
   new Date().getFullYear();
 
+function updateSEO(resource) {
+  const title = resource.title || "Gaming Resource";
+  const description = (
+    resource.description ||
+    "Explore free gaming resources and downloads on MPK-Hacker."
+  ).replace(/\s+/g, " ").trim().slice(0, 155);
+
+  document.title = `${title} | MPK-Hacker`;
+
+  document.getElementById("page-description")
+    .setAttribute("content", description);
+
+  document.getElementById("og-title")
+    .setAttribute("content", document.title);
+
+  document.getElementById("og-description")
+    .setAttribute("content", description);
+
+  const canonical = document.querySelector('link[rel="canonical"]');
+
+  if (canonical) {
+    canonical.href = window.location.href;
+  }
+
+  const ogUrl = document.querySelector('meta[property="og:url"]');
+
+  if (ogUrl) {
+    ogUrl.setAttribute("content", window.location.href);
+  }
+}
+
 async function loadResourceDetails() {
-  const resourceId = new URLSearchParams(window.location.search).get("id");
+  const resourceId = new URLSearchParams(
+    window.location.search
+  ).get("id");
 
   if (!resourceId) {
     detailsContainer.textContent = "No resource was selected.";
@@ -22,6 +55,7 @@ async function loadResourceDetails() {
     }
 
     const data = await response.json();
+
     const resource = (data.resources || []).find(
       item => item.id === resourceId
     );
@@ -32,6 +66,8 @@ async function loadResourceDetails() {
       return;
     }
 
+    updateSEO(resource);
+
     detailsContainer.replaceChildren();
 
     function addTextBlock(label, value) {
@@ -40,7 +76,7 @@ async function loadResourceDetails() {
       const block = document.createElement("section");
       block.className = "details-block";
 
-      const heading = document.createElement("h3");
+      const heading = document.createElement("h2");
       heading.textContent = label;
 
       const paragraph = document.createElement("p");
@@ -63,7 +99,11 @@ async function loadResourceDetails() {
 
     detailsContainer.append(category, title, description);
 
-    addTextBlock("🔐 Password Information", resource.password_instructions);
+    addTextBlock(
+      "🔐 Password Information",
+      resource.password_instructions
+    );
+
     addTextBlock(
       "📥 Installation Instructions",
       resource.installation_instructions
@@ -72,6 +112,7 @@ async function loadResourceDetails() {
     if (resource.youtube_url) {
       try {
         const videoUrl = new URL(resource.youtube_url);
+
         const allowedHosts = [
           "youtube.com",
           "www.youtube.com",
@@ -87,7 +128,7 @@ async function loadResourceDetails() {
           const videoSection = document.createElement("section");
           videoSection.className = "details-block";
 
-          const heading = document.createElement("h3");
+          const heading = document.createElement("h2");
           heading.textContent = "▶ Video Tutorial";
 
           const link = document.createElement("a");
@@ -123,10 +164,10 @@ async function loadResourceDetails() {
 
   } catch (error) {
     console.error(error);
+
     detailsContainer.textContent =
       "Something went wrong while loading this resource. Please try again.";
   }
 }
 
 loadResourceDetails();
-
