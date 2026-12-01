@@ -15,10 +15,8 @@ function createElement(tag, className, text) {
   return element;
 }
 
-// Create search and category controls.
 function createResourceControls() {
   const section = document.getElementById("resources");
-
   const controls = createElement("div", "resource-controls");
 
   const search = document.createElement("input");
@@ -44,7 +42,6 @@ function createResourceControls() {
   count.id = "resource-count";
 
   controls.append(search, category, count);
-
   section.insertBefore(controls, resourceList);
 
   search.addEventListener("input", filterResources);
@@ -113,13 +110,13 @@ function renderResources(resources) {
   resourceList.replaceChildren();
 
   if (resources.length === 0) {
-    const empty = createElement(
-      "p",
-      "empty-message",
-      "No matching resources found. Try another search."
+    resourceList.appendChild(
+      createElement(
+        "p",
+        "empty-message",
+        "No matching resources found. Try another search."
+      )
     );
-
-    resourceList.appendChild(empty);
     return;
   }
 
@@ -144,72 +141,17 @@ function renderResources(resources) {
       file.description || "Gaming resource available for download."
     );
 
-    // Optional YouTube tutorial
-    if (file.youtube_url) {
-      const tutorial = createElement(
-        "a",
-        "primary-btn",
-        "▶ Watch Tutorial"
-      );
+    // View Details page
+    const details = createElement(
+      "a",
+      "secondary-btn",
+      "View Details →"
+    );
 
-      tutorial.href = file.youtube_url;
-      tutorial.target = "_blank";
-      tutorial.rel = "noopener noreferrer";
-      tutorial.setAttribute("aria-label", "Watch tutorial for " + title.textContent);
+    details.href =
+      "/resource.html?id=" + encodeURIComponent(file.id);
 
-      card.appendChild(tutorial);
-    }
-
-    // Optional password information
-    if (file.password_instructions) {
-      const passwordBox = createElement(
-        "div",
-        "resource-extra"
-      );
-
-      const passwordTitle = createElement(
-        "h4",
-        "",
-        "🔐 Password Information"
-      );
-
-      const passwordText = createElement(
-        "p",
-        "",
-        file.password_instructions
-      );
-
-      passwordBox.append(passwordTitle, passwordText);
-      card.appendChild(passwordBox);
-    }
-
-    // Optional installation instructions
-    if (file.installation_instructions) {
-      const instructionsBox = createElement(
-        "div",
-        "resource-extra"
-      );
-
-      const instructionsTitle = createElement(
-        "h4",
-        "",
-        "📖 Installation Instructions"
-      );
-
-      const instructionsText = createElement(
-        "p",
-        "",
-        file.installation_instructions
-      );
-
-      instructionsBox.append(
-        instructionsTitle,
-        instructionsText
-      );
-
-      card.appendChild(instructionsBox);
-    }
-
+    // Direct download remains available
     const download = createElement(
       "a",
       "primary-btn",
@@ -224,8 +166,13 @@ function renderResources(resources) {
       "Download " + title.textContent
     );
 
-    card.prepend(categoryBadge, title, description);
-    card.appendChild(download);
+    card.append(
+      categoryBadge,
+      title,
+      description,
+      details,
+      download
+    );
 
     resourceList.appendChild(card);
   });
