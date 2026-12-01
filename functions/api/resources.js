@@ -2,7 +2,7 @@
 export async function onRequestGet({ env }) {
   try {
     const response = await fetch(
-      `${env.SUPABASE_URL}/rest/v1/resources?select=id,title,description,category,created_at,download_count&is_public=eq.true&order=created_at.desc`,
+      `${env.SUPABASE_URL}/rest/v1/resources?select=id,title,description,category,created_at,download_count,youtube_url,password_instructions,installation_instructions&is_public=eq.true&order=created_at.desc`,
       {
         headers: {
           apikey: env.SUPABASE_SERVICE_ROLE_KEY,
