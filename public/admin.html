@@ -93,6 +93,32 @@
           <label for="file">Choose File</label>
           <input type="file" id="file" required>
 
+          <hr>
+
+          <h3>Additional Information (Optional)</h3>
+          <p class="section-description">
+            Leave these fields empty if they don't apply to this resource.
+          </p>
+
+          <label for="youtube-url">YouTube Tutorial Link</label>
+          <input
+            type="url"
+            id="youtube-url"
+            placeholder="https://www.youtube.com/watch?v=..."
+          >
+
+          <label for="password-instructions">Password Information</label>
+          <textarea
+            id="password-instructions"
+            placeholder="Example: No password required, or password is revealed in the linked video."
+          ></textarea>
+
+          <label for="installation-instructions">Installation Instructions</label>
+          <textarea
+            id="installation-instructions"
+            placeholder="Explain how to install or use this resource."
+          ></textarea>
+
           <button type="submit" class="primary-btn">
             Upload Resource →
           </button>
