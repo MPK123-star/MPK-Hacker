@@ -15,167 +15,89 @@ function createElement(tag, className, text) {
   return element;
 }
 
-function createResourceControls() {
-  const section = document.getElementById("resources");
-  const controls = createElement("div", "resource-controls");
-
-  const search = document.createElement("input");
-  search.type = "search";
-  search.id = "resource-search";
-  search.placeholder = "Search gaming resources...";
-  search.setAttribute("aria-label", "Search resources");
-
-  const category = document.createElement("select");
-  category.id = "category-filter";
-  category.setAttribute("aria-label", "Filter by category");
-
-  const allOption = document.createElement("option");
-  allOption.value = "all";
-  allOption.textContent = "All Categories";
-  category.appendChild(allOption);
-
-  const count = createElement(
-    "p",
-    "resource-count",
-    "Loading resources..."
-  );
-  count.id = "resource-count";
-
-  controls.append(search, category, count);
-  section.insertBefore(controls, resourceList);
-
-  search.addEventListener("input", filterResources);
-  category.addEventListener("change", filterResources);
-}
-
-function updateCategories() {
-  const categoryFilter = document.getElementById("category-filter");
-
-  const categories = [
-    ...new Set(
-      allResources.map(file =>
-        String(file.category || "General").trim()
-      )
-    )
-  ].sort();
-
-  categoryFilter.replaceChildren();
-
-  const allOption = document.createElement("option");
-  allOption.value = "all";
-  allOption.textContent = "All Categories";
-  categoryFilter.appendChild(allOption);
-
-  categories.forEach(name => {
-    const option = document.createElement("option");
-    option.value = name;
-    option.textContent = name;
-    categoryFilter.appendChild(option);
-  });
-}
-
-function filterResources() {
-  const searchValue = document
-    .getElementById("resource-search")
-    .value.trim()
-    .toLowerCase();
-
-  const selectedCategory =
-    document.getElementById("category-filter").value;
-
-  const filtered = allResources.filter(file => {
-    const title = String(file.title || file.name || "").toLowerCase();
-    const description = String(file.description || "").toLowerCase();
-    const category = String(file.category || "General").trim();
-
-    const matchesSearch =
-      title.includes(searchValue) ||
-      description.includes(searchValue) ||
-      category.toLowerCase().includes(searchValue);
-
-    const matchesCategory =
-      selectedCategory === "all" ||
-      category === selectedCategory;
-
-    return matchesSearch && matchesCategory;
-  });
-
-  renderResources(filtered);
-
-  document.getElementById("resource-count").textContent =
-    `Showing ${filtered.length} of ${allResources.length} resources`;
-}
-
 function renderResources(resources) {
   resourceList.replaceChildren();
 
-  if (resources.length === 0) {
+  if (!resources.length) {
     resourceList.appendChild(
-      createElement(
-        "p",
-        "empty-message",
-        "No matching resources found. Try another search."
-      )
+      createElement("p", "", "No resources found.")
     );
     return;
   }
 
-  resources.forEach(file => {
+  resources.forEach(resource => {
     const card = createElement("article", "resource-card");
 
-    const categoryBadge = createElement(
+    const category = createElement(
       "span",
       "resource-category",
-      file.category || "General"
+      resource.category || "Gaming Resource"
     );
 
     const title = createElement(
       "h3",
-      "",
-      file.title || file.name || "Gaming Resource"
+      "resource-title",
+      resource.title || "Untitled Resource"
     );
 
     const description = createElement(
       "p",
-      "",
-      file.description || "Gaming resource available for download."
+      "resource-description",
+      resource.description || "Explore this free gaming resource."
     );
 
-    // View Details page
-    const details = createElement(
+    const buttons = createElement("div", "resource-actions");
+
+    const detailsButton = createElement(
       "a",
       "secondary-btn",
       "View Details →"
     );
 
-    details.href =
-      "/resource.html?id=" + encodeURIComponent(file.id);
+    detailsButton.href =
+      "/resource.html?id=" + encodeURIComponent(resource.id);
 
-    // Direct download remains available
-    const download = createElement(
+    const downloadButton = createElement(
       "a",
       "primary-btn",
       "Download Free →"
     );
 
-    download.href =
-      "/api/download?id=" + encodeURIComponent(file.id);
+    downloadButton.href =
+      "/api/download?id=" + encodeURIComponent(resource.id);
 
-    download.setAttribute(
-      "aria-label",
-      "Download " + title.textContent
-    );
+    buttons.append(detailsButton, downloadButton);
 
-    card.append(
-      categoryBadge,
-      title,
-      description,
-      details,
-      download
-    );
-
+    card.append(category, title, description, buttons);
     resourceList.appendChild(card);
   });
+}
+
+function filterResources() {
+  const searchInput = document.getElementById("search");
+  const categoryFilter = document.getElementById("category-filter");
+
+  const searchText = searchInput
+    ? searchInput.value.toLowerCase().trim()
+    : "";
+
+  const selectedCategory = categoryFilter
+    ? categoryFilter.value
+    : "all";
+
+  const filtered = allResources.filter(resource => {
+    const matchesSearch =
+      (resource.title || "").toLowerCase().includes(searchText) ||
+      (resource.description || "").toLowerCase().includes(searchText);
+
+    const matchesCategory =
+      selectedCategory === "all" ||
+      resource.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  renderResources(filtered);
 }
 
 async function loadResources() {
@@ -190,25 +112,31 @@ async function loadResources() {
       throw new Error("Could not load resources.");
     }
 
-    const result = await response.json();
+    const data = await response.json();
 
-    allResources = Array.isArray(result)
-      ? result
-      : result.resources || [];
+    allResources = Array.isArray(data.resources)
+      ? data.resources
+      : [];
 
-    updateCategories();
     filterResources();
 
   } catch (error) {
-    resourceList.textContent =
-      "Unable to load files right now. Please try again later.";
-
-    document.getElementById("resource-count").textContent =
-      "Resources unavailable";
-
     console.error(error);
+
+    resourceList.textContent =
+      "Unable to load resources. Please refresh the page.";
   }
 }
 
-createResourceControls();
+const searchInput = document.getElementById("search");
+const categoryFilter = document.getElementById("category-filter");
+
+if (searchInput) {
+  searchInput.addEventListener("input", filterResources);
+}
+
+if (categoryFilter) {
+  categoryFilter.addEventListener("change", filterResources);
+}
+
 loadResources();
