@@ -55,7 +55,6 @@ export async function onRequestPost({ request, env }) {
     const description = String(form.get("description") || "").trim();
     const category = String(form.get("category") || "").trim();
 
-    // Optional information
     const youtubeUrl = String(form.get("youtube_url") || "").trim();
     const passwordInstructions = String(
       form.get("password_instructions") || ""
@@ -87,7 +86,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Validate optional YouTube link
     if (youtubeUrl) {
       try {
         const parsedUrl = new URL(youtubeUrl);
@@ -121,8 +119,9 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // Allowed file extensions, including 7z archives
     const allowedExtensions = [
-      "apk", "zip", "ini", "cfg", "txt", "json"
+      "apk", "zip", "7z", "ini", "cfg", "txt", "json"
     ];
 
     const extension = (file.name.split(".").pop() || "").toLowerCase();
@@ -176,8 +175,6 @@ export async function onRequestPost({ request, env }) {
           category,
           file_key: fileKey,
           is_public: true,
-
-          // Optional fields
           youtube_url: youtubeUrl || null,
           password_instructions: passwordInstructions || null,
           installation_instructions: installationInstructions || null
@@ -215,7 +212,6 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
-    // Clean up storage if an unexpected error occurs after upload
     if (uploadedFileKey) {
       await fetch(
         `${env.SUPABASE_URL}/storage/v1/object/mpk-hacker-files/${uploadedFileKey}`,
